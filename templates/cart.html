@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_block %}
+    <div class="untree_co-section before-footer-section">
+        <div class="container">
+            <div class="row mb-5">
+                <form class="col-md-12" method="post">
+                    <div class="site-blocks-table">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th class="product-thumbnail">Image</th>
+                                <th class="product-name">Product</th>
+                                <th class="product-price">Price</th>
+                                <th class="product-quantity">Quantity</th>
+                                <th class="product-total">Total</th>
+                                <th class="product-remove">Remove</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% if cart_items %}
+                                {% for item in cart_items %}
+                                    <tr data-price="{{ item.price }}">
+                                        <td class="product-thumbnail">
+                                            <img src="{{ item.image }}" alt="Image" class="img-fluid">
+                                        </td>
+                                        <td class="product-name">
+                                            <h2 class="h5 text-black">{{ item.name }}</h2>
+                                        </td>
+                                        <td class="product-price-cell">{{ item.price }}</td>
+                                        <td>
+                                            <div class="input-group mb-3 d-flex align-items-center quantity-container"
+                                                 style="max-width: 120px;">
+                                                <div class="input-group-prepend">
+                                                    <button class="btn btn-outline-black decrease" type="button">&minus;
+                                                    </button>
+                                                </div>
+                                                <input type="text" class="form-control text-center quantity-amount"
+                                                       value="1"
+                                                       placeholder="" aria-label="Example text with button addon"
+                                                       aria-describedby="button-addon1">
+                                                <div class="input-group-append">
+                                                    <button class="btn btn-outline-black increase" type="button">
+                                                        &plus;
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="product-total-cell">{{ item.price }}</td>
+                                        <td><a href="#" class="btn btn-black btn-sm">X</a></td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center">Giỏ hàng của bạn đang trống.</td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="row mb-5">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <button class="btn btn-black btn-sm btn-block">Update Cart</button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-black btn-sm btn-block">Continue Shopping</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="text-black h4" for="coupon">Coupon</label>
+                            <p>Enter your coupon code if you have one.</p>
+                        </div>
+                        <div class="col-md-8 mb-3 mb-md-0">
+                            <input type="text" class="form-control py-3" id="coupon" placeholder="Coupon Code">
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-black">Apply Coupon</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 pl-5">
+                    <div class="row justify-content-end">
+                        <div class="col-md-7">
+                            <div class="row">
+                                <div class="col-md-12 text-right border-bottom mb-5">
+                                    <h3 class="text-black h4 text-uppercase">Cart Totals</h3>
+                                </div>
+                            </div>
+                            {% if cart_items %}
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <span class="text-black">Subtotal</span>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <strong class="text-black" id="subtotal">{{ product_in_cart.price }}</strong>
+                                    </div>
+                                </div>
+                                <div class="row mb-5">
+                                    <div class="col-md-6">
+                                        <span class="text-black">Total</span>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <strong class="text-black" id="total">{{ product_in_cart.price }}</strong>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <button class="btn btn-black btn-lg py-3 btn-block"
+                                            onclick="window.location='/checkout/'">Proceed To Checkout
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cập nhật tổng tiền của giỏ hàng
+            function updateCartTotals() {
+                let subtotal = 0;
+                document.querySelectorAll('.product-total-cell').forEach(cell => {
+                    const value = parseFloat(cell.textContent.replace('₫', ''));
+                    if (!isNaN(value)) {
+                        subtotal += value;
+                    }
+                });
+                document.getElementById('subtotal').textContent = subtotal.toFixed(2) + '₫';
+                document.getElementById('total').textContent = subtotal.toFixed(2) + '₫';
+            }
+
+            // Gắn sự kiện cho các nút tăng/giảm số lượng
+            document.querySelectorAll('.quantity-container').forEach(container => {
+                const increaseBtn = container.querySelector('.increase');
+                const decreaseBtn = container.querySelector('.decrease');
+                const quantityInput = container.querySelector('.quantity-amount');
+                const productRow = container.closest('tr');
+                const price = parseFloat(productRow.dataset.price);
+                const totalCell = productRow.querySelector('.product-total-cell');
+
+                // Xóa các event listener cũ để tránh lặp
+                const newIncreaseBtn = increaseBtn.cloneNode(true);
+                increaseBtn.parentNode.replaceChild(newIncreaseBtn, increaseBtn);
+
+                const newDecreaseBtn = decreaseBtn.cloneNode(true);
+                decreaseBtn.parentNode.replaceChild(newDecreaseBtn, decreaseBtn);
+
+                newIncreaseBtn.addEventListener('click', () => {
+                    let quantity = parseInt(quantityInput.value) || 0;
+                    quantity++;
+                    quantityInput.value = quantity;
+                    const newTotal = (quantity * price);
+                    totalCell.textContent = newTotal.toFixed(2) + '₫';
+                    updateCartTotals();
+                });
+
+                newDecreaseBtn.addEventListener('click', () => {
+                    let quantity = parseInt(quantityInput.value) || 0;
+                    if (quantity > 1) {
+                        quantity--;
+                        quantityInput.value = quantity;
+                        const newTotal = (quantity * price);
+                        totalCell.textContent = newTotal.toFixed(2) + '₫';
+                        updateCartTotals();
+                    }
+                });
+            });
+
+            // Cập nhật tổng tiền ban đầu khi trang tải
+            updateCartTotals();
+        });
+    </script>
+{% endblock %}
